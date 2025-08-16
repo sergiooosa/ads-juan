@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tablero de Control - Rendimiento de Anuncios</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Demo Data Button -->
+        <div class="demo-controls">
+            <button id="loadDemoBtn" class="demo-btn">
+                <i class="fas fa-database"></i>
+                Cargar datos demo (5 anuncios)
+            </button>
+            <span class="demo-text">Usa esto si el backend aún no devuelve datos.</span>
+        </div>
+
+        <!-- Update Info Bar -->
+        <div class="update-info-bar">
+            <div class="update-info-content">
+                <i class="fas fa-info-circle"></i>
+                <span><strong>Actualización diaria:</strong> los datos no son en tiempo real. Se recalculan automáticamente todos los días a las <strong>12:00 pm</strong> (GMT-5).</span>
+                <span class="last-update-text">
+                    Última actualización: <span id="lastUpdate"></span>
+                </span>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <header class="dashboard-header">
+            <h1 class="main-title">
+                <i class="fas fa-chart-line"></i>
+                Tablero de Control de Rendimiento
+            </h1>
+        </header>
+
+        <!-- KPI Section -->
+        <section class="kpi-section">
+            <div class="kpi-grid">
+                <div class="card-neon" data-acc="blue">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="icon-pill">
+                                <i class="fas fa-coins"></i>
+                            </div>
+                            <div class="metric-label">GASTO EN ANUNCIOS</div>
+                        </div>
+                        <span class="badge">+18.2%</span>
+                    </div>
+                    <div class="metric-value" id="gastoValue">$12,450</div>
+                </div>
+
+                <div class="card-neon" data-acc="cyan">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="icon-pill">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="metric-label">AGENDAS TOTALES</div>
+                        </div>
+                        <span class="badge">+12.5%</span>
+                    </div>
+                    <div class="metric-value" id="agendasValue">1,247</div>
+                </div>
+
+                <div class="card-neon" data-acc="purple">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="icon-pill">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="metric-label">ASISTENCIA TOTAL</div>
+                        </div>
+                        <span class="badge">+8.3%</span>
+                    </div>
+                    <div class="metric-value" id="asistenciaValue">892</div>
+                </div>
+
+                <div class="card-neon" data-acc="yellow">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="icon-pill">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                            <div class="metric-label">VENTAS TOTALES</div>
+                        </div>
+                        <span class="badge">+15.7%</span>
+                    </div>
+                    <div class="metric-value" id="ventasValue">$45,230</div>
+                </div>
+
+                <div class="card-neon" data-acc="green">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="icon-pill">
+                                <i class="fas fa-chart-pie"></i>
+                            </div>
+                            <div class="metric-label">ROAS GENERAL</div>
+                        </div>
+                        <span class="badge">-2.1%</span>
+                    </div>
+                    <div class="metric-value" id="roasValue">3.8x</div>
+                </div>
+
+                <div class="card-neon" data-acc="blue">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="icon-pill">
+                                <i class="fas fa-mouse-pointer"></i>
+                            </div>
+                            <div class="metric-label">CTR TOTAL</div>
+                        </div>
+                        <span class="badge">+6.8%</span>
+                    </div>
+                    <div class="metric-value" id="ctrValue">2.7%</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Dashboard -->
+        <section class="main-dashboard">
+            <div class="dashboard-header-section">
+                <h2 class="section-title">
+                    <i class="fas fa-analytics"></i>
+                    Análisis Comparativo de Anuncios
+                </h2>
+                <div class="dashboard-controls">
+                    <div class="date-range-controls">
+                        <div class="date-presets">
+                            <button class="date-preset-btn" data-days="7">Últimos 7 días</button>
+                            <button class="date-preset-btn active" data-days="30">Últimos 30 días</button>
+                            <button class="date-preset-btn" data-days="90">Últimos 90 días</button>
+                        </div>
+                        <input type="date" id="startDate" class="date-input">
+                        <span class="date-separator">—</span>
+                        <input type="date" id="endDate" class="date-input">
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="performance-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre del Anuncio</th>
+                            <th class="text-right">Agendas</th>
+                            <th class="text-right">Asistencias</th>
+                            <th class="text-right">Ventas</th>
+                            <th class="text-right">Pendientes</th>
+                            <th class="text-right">Gasto</th>
+                            <th class="text-right">Costo/Agenda</th>
+                            <th class="text-right">Costo/Show</th>
+                            <th class="text-right">CPA</th>
+                            <th class="text-right">ROAS</th>
+                            <th>Rendimiento</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adsTableBody">
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Summary Table Section -->
+        <section class="summary-section">
+            <h2 class="section-title">
+                <i class="fas fa-table"></i>
+                Resumen Completo de Métricas por Anuncio
+            </h2>
+            <div class="card-neon" data-acc="blue">
+                <table class="summary-table">
+                    <thead>
+                        <tr class="text-tx2">
+                            <th class="px-4 py-3 text-left">Anuncio</th>
+                            <th class="px-4 py-3 text-right">Gasto</th>
+                            <th class="px-4 py-3 text-right">Costo/Agenda</th>
+                            <th class="px-4 py-3 text-right">Costo/Show</th>
+                            <th class="px-4 py-3 text-right">Costo/Adquisición</th>
+                            <th class="px-4 py-3 text-right">ROAS</th>
+                            <th class="px-4 py-3 text-right">Pendientes</th>
+                            <th class="px-4 py-3 text-right">Próxima Cita</th>
+                        </tr>
+                    </thead>
+                    <tbody id="summaryTable">
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Pending Appointments Section -->
+        <section class="pending-section">
+            <h2 class="section-title">
+                <i class="fas fa-clock"></i>
+                Agendas Pendientes por Anuncio
+            </h2>
+            <div class="card-neon" data-acc="cyan">
+                <table class="pending-table">
+                    <thead>
+                        <tr class="text-tx2">
+                            <th class="px-3 py-2 text-left">Anuncio</th>
+                            <th class="px-3 py-2 text-right">Pendientes</th>
+                            <th class="px-3 py-2 text-right">Próxima cita</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pendingAppointments">
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Performance Chart -->
+        <section class="chart-section">
+            <h2 class="section-title">
+                <i class="fas fa-chart-bar"></i>
+                Comparación de ROAS por Anuncio
+            </h2>
+            <div class="chart-container">
+                <canvas id="roasChart"></canvas>
+            </div>
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html> 
